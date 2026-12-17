@@ -261,12 +261,13 @@ function cleanRow(row,cols){
  let job=firstValue(value(row,cols,"job"));
  let special=firstValue(value(row,cols,"special"));
 
- // Move a combined title/specialty such as "RN-Telemetry or"
- // into the correct output columns: Job Title = RN, Specialities = Telemetry.
- const rnTelemetry=job.match(/^RN\\s*[-–—]\\s*Telemetry\\s*$/i);
- if(rnTelemetry){
+ // Split combined RN titles into the correct columns.
+ // Examples: RN-Oncology, RN-ICU/Critical Care, RN-Med/Surg.
+ // Output: Job Title = RN; Specialities = the text after the hyphen.
+ const rnSpecialty=job.match(/^RN\\s*[-–—]\\s*(.+?)\\s*$/i);
+ if(rnSpecialty){
    job="RN";
-   if(!special)special="Telemetry";
+   if(!special) special=rnSpecialty[1].trim();
  }
 
  // Remove a leftover standalone "or" at the end of imported values.
