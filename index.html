@@ -261,19 +261,16 @@ function cleanRow(row,cols){
  let job=firstValue(value(row,cols,"job"));
  let special=firstValue(value(row,cols,"special"));
 
- // Split combined RN titles into the correct columns.
- // Examples: RN-Oncology, RN-ICU/Critical Care, RN-Med/Surg.
- // Output: Job Title = RN; Specialities = the text after the hyphen.
- // Normalize combined RN job titles. The source workbook puts the
- // specialty after RN- in the Job Title column, so move it to Specialities.
- job=job.replace(/\\s+or\\s*$/i,"").trim();
- const rnSpecialty=job.match(/^RN\\s*[-–—]\\s*(.+)$/i);
+ // The source data combines RN and specialty in one field (RN-Oncology).
+ // Split it reliably into Job Title = RN and Specialities = Oncology.
+ job=job.replace(/\s+or\s*$/i,"").trim();
+ const rnSpecialty=job.match(/^RN\s*[-–—]\s*(.+)$/i);
  if(rnSpecialty){
    job="RN";
-   const extractedSpecialty=rnSpecialty[1].trim().replace(/\\s+or\\s*$/i,"").trim();
+   const extractedSpecialty=rnSpecialty[1].replace(/\s+or\s*$/i,"").trim();
    if(extractedSpecialty && !special) special=extractedSpecialty;
  }
- special=special.replace(/\\s+or\\s*$/i,"").trim();
+ special=special.replace(/\s+or\s*$/i,"").trim();
 
  return [
  first,
@@ -283,7 +280,7 @@ function cleanRow(row,cols){
  job,
  special,
  cleanZip(value(row,cols,"zip")),
- firstValue(value(row,cols,"city")).replace(/\\s+or\\s*$/i,"").trim(),
+ firstValue(value(row,cols,"city")).replace(/\s+or\s*$/i,"").trim(),
  cleanState(value(row,cols,"state"))
  ];
 }
