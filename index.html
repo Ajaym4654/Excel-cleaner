@@ -160,6 +160,7 @@ state:["state","state code","state abbreviation","province","candidate state"]
 
 let workbook = null;
 let cleanedRows = [];
+let selectedFile = null;
 
 const fileInput = document.getElementById("file");
 
@@ -281,7 +282,7 @@ function classifyJobAndSpeciality(rawJob, rawSpeciality){
    .replace(/\s+/g," ").trim();
   if(!speciality){
    // Preserve the complete Allied discipline when the matched term is the title itself.
-   speciality=p.job==="Allied" ? clean(raw) : remainder;
+   speciality=p.job==="Allied" ? (remainder || clean(raw)) : remainder;
    speciality=speciality.replace(/\s*\((?:RRT|CRT|SLP|SPT|MSW|LCSW|RPH|PCT|PTA|MLT|CLT|MT|MRI|CT|OT|PT)\)\s*/ig," ").replace(/\s+/g," ").trim();
   }
   return {job:p.job,speciality};
@@ -340,6 +341,7 @@ function selectFile(f){
  const status=document.getElementById("status");
  workbook=null;
  cleanedRows=[];
+ selectedFile=f||null;
  document.getElementById("result").classList.add("hidden");
  document.getElementById("fileName").textContent="";
  document.getElementById("cleanBtn").disabled=true;
@@ -377,7 +379,7 @@ uploadArea.addEventListener("drop",e=>{
 });
 
 document.getElementById("cleanBtn").addEventListener("click",async()=>{
- const f=fileInput.files[0];
+ const f=selectedFile || (fileInput.files&&fileInput.files[0]);
  if(!f)return;
 
  const status=document.getElementById("status");
@@ -385,8 +387,15 @@ document.getElementById("cleanBtn").addEventListener("click",async()=>{
 
  try{
    if(typeof XLSX==="undefined" || typeof XLSX.read!=="function"){
-     throw new Error("The Excel reader could not load. Check your internet connection, refresh the page, and try again.");
+     await new Promise((resolve,reject)=>{
+       const fallback=document.createElement("script");
+       fallback.src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js";
+       fallback.onload=resolve;
+       fallback.onerror=()=>reject(new Error("The Excel reader could not load from either source. Check your internet connection and refresh the page."));
+       document.head.appendChild(fallback);
+     });
    }
+   if(typeof XLSX==="undefined" || typeof XLSX.read!=="function")throw new Error("Excel reader is unavailable. Please refresh and try again.");
    const data=await f.arrayBuffer();
    workbook=XLSX.read(data,{type:"array",cellDates:false});
    if(!workbook.SheetNames || !workbook.SheetNames.length)throw new Error("No worksheets were found in this file.");
@@ -496,6 +505,7 @@ document.getElementById("resetBtn").addEventListener("click",()=>{
  fileInput.value="";
  workbook=null;
  cleanedRows=[];
+ selectedFile=null;
  document.getElementById("fileName").textContent="";
  document.getElementById("status").textContent="";
  document.getElementById("result").classList.add("hidden");
