@@ -256,58 +256,49 @@ function getNames(row,cols){
  return [first,last];
 }
 
-// Standardize varied role labels and extract the specialty from the same field.
+// Standardize every source profession into the four Nova Cares job-title groups.
 function classifyJobAndSpeciality(rawJob, rawSpeciality){
- // Keep the complete first job-title cell; remove only a trailing "or".
- let raw=text(rawJob).split(/[\r\n;,|]+/)[0].trim()
-   .replace(/\s+or\s*$/i,"").trim();
- let speciality=firstValue(rawSpeciality).replace(/\s+or\s*$/i,"").trim();
+ let raw=text(rawJob).split(/[\\r\\n;,|]+/)[0].trim()
+   .replace(/\\s+or\\s*$/i,"").trim();
+ let speciality=firstValue(rawSpeciality).replace(/\\s+or\\s*$/i,"").trim();
  if(!raw)return {job:"",speciality};
 
- const cleanRemainder=s=>text(s)
-   .replace(/^[\s\-–—,:;|/]+|[\s\-–—,:;|/]+$/g,"")
-   .replace(/\s+or\s*$/i,"")
-   .replace(/\s+/g," ").trim();
-
+ const clean=s=>text(s).replace(/^[\\s\\-–—,:;|/]+|[\\s\\-–—,:;|/]+$/g,"")
+   .replace(/\\s+or\\s*$/i,"").replace(/\\s+/g," ").trim();
  const patterns=[
-  {job:"RN",re:/\b(registered\s+nurse|rn)\b/i},
-  {job:"LPN",re:/\b(licensed\s+practical\s+nurse|licensed\s+vocational\s+nurse|lpn|lvn)\b/i},
-  {job:"CNA",re:/\b(certified\s+nursing\s+assistant|certified\s+nurse\s+assistant|nursing\s+assistant|cna)\b/i},
-  {job:"Allied",re:/\b(allied(?:\s+health)?|anesthesia\s+tech(?:nician)?|anaesthesia\s+tech(?:nician)?|surgical\s+tech(?:nician)?|radiology\s+tech(?:nician)?|radiologic\s+tech(?:nologist)?|x[- ]?ray\s+tech(?:nician)?|ct\s+tech(?:nician)?|mri\s+tech(?:nician)?|ultrasound\s+tech(?:nician)?|sonographer|respiratory\s+therapist|respiratory\s+tech(?:nician)?|physical\s+therapist|occupational\s+therapist|speech\s+therapist|phlebotomist|medical\s+assistant|ekg\s+tech(?:nician)?|cardiac\s+tech(?:nician)?|lab(?:oratory)?\s+tech(?:nician)?|sterile\s+processing)\b/i}
+  {job:"RN",re:/\\b(registered\\s+nurse|rn)\\b/i},
+  {job:"LPN",re:/\\b(licensed\\s+practical\\s+nurse|licensed\\s+vocational\\s+nurse|lpn|lvn)\\b/i},
+  {job:"CNA",re:/\\b(certified\\s+nursing\\s+assistant|certified\\s+nurse\\s+assistant|nursing\\s+assistant|cna)\\b/i},
+  {job:"Allied",re:/\\b(allied(?:\\s+health)?|rrt|crt|rt|rrt\\s*\\/\\s*crt|spt|slp|speech\\s+language\\s+pathologist|speech\\s+language\\s+therapist|msw|lcsw|social\\s+worker|pharmacist|rph|pct|patient\\s+care\\s+technician|dietitian|dietician|ot|occupational\\s+therapist|pt|physical\\s+therapist|pta|physical\\s+therapist\\s+assistant|mlt|clt|mt|medical\\s+laboratory\\s+technician|medical\\s+technologist|x[- ]?ray|mri|ct|ultrasound|anesthesia\\s+tech(?:nician)?|anaesthesia\\s+tech(?:nician)?|surgical\\s+tech(?:nician)?|radiology\\s+tech(?:nician)?|radiologic\\s+tech(?:nologist)?|sonographer|respiratory\\s+(?:therapist|tech(?:nician)?)|physical\\s+therapist|occupational\\s+therapist|speech\\s+therapist|phlebotomist|medical\\s+assistant|ekg\\s+tech(?:nician)?|cardiac\\s+tech(?:nician)?|lab(?:oratory)?\\s+tech(?:nician)?|sterile\\s+processing)\\b/i}
  ];
 
  for(const p of patterns){
   const m=p.re.exec(raw);
   if(!m)continue;
-  let remainder=cleanRemainder(raw.slice(0,m.index)+" "+raw.slice(m.index+m[0].length));
-  remainder=remainder
-   .replace(/\b(nurse|nursing|travel|staff|healthcare|health)\b/ig," ")
-   .replace(/[()[\]]/g," ")
-   .replace(/\s+/g," ").trim();
-
-  if(!speciality && remainder && !/^(i|ii|iii|iv|level\s+[1-4])$/i.test(remainder)){
-   speciality=remainder;
-  } else if(!speciality && p.job==="Allied" && /\b(tech|technician|technologist|therapist|sonographer|phlebotomist|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|sterile processing)\b/i.test(raw)){
-   speciality=raw;
+  let remainder=clean(raw.slice(0,m.index)+" "+raw.slice(m.index+m[0].length))
+   .replace(/\\b(nurse|nursing|travel|staff|healthcare|health)\\b/ig," ")
+   .replace(/[()[\\]]/g," ").replace(/\\s+/g," ").trim();
+  if(!speciality){
+   speciality=remainder || (p.job==="Allied"?raw:"");
   }
   return {job:p.job,speciality};
  }
 
- // Allied discipline titles are Allied even when the source omits the word "Allied".
- if(/\b(tech|technician|technologist|therapist|sonographer|phlebotomist|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|sterile processing)\b/i.test(raw)){
+ // Standalone allied-health disciplines, including long-form titles.
+ if(/\\b(technician|technologist|therapist|pathologist|sonographer|pharmacist|dietitian|dietician|social\\s+worker|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|phlebotomist|laboratory|x[- ]?ray|mri|ct)\\b/i.test(raw)){
   if(!speciality)speciality=raw;
   return {job:"Allied",speciality};
  }
 
- const canonical=raw.match(/^(RN|LPN|LVN|CNA|Allied(?:\s+Health)?)$/i);
+ const canonical=raw.match(/^(RN|LPN|LVN|CNA|Allied(?:\\s+Health)?)$/i);
  if(canonical){
   const token=canonical[1].toUpperCase();
   return {job:token==="LVN"?"LPN":token==="ALLIED HEALTH"?"Allied":token,speciality};
  }
 
+ // Unknown source labels stay visible for review; never silently misclassify.
  return {job:raw,speciality};
 }
-
 function cleanRow(row,cols){
  const [first,last]=getNames(row,cols);
  const classified=classifyJobAndSpeciality(
