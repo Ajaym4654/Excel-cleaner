@@ -23,7 +23,7 @@ h1{font-size:27px;margin:0 0 8px}
 .muted{color:#718087;font-size:14px;line-height:1.6}
 .upload{display:block;width:100%;min-height:250px;border:2px dashed #a8c9c8;border-radius:13px;padding:45px 15px;text-align:center;background:#f8fbfb;cursor:pointer;}
 .upload:hover{border-color:#087f80;background:#f0f9f8}
-.upload input{display:none}
+.upload{position:relative}.upload input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 button{border:0;border-radius:9px;padding:13px 23px;font-weight:700;cursor:pointer;font-size:14px}
 .primary{background:#087f80;color:white}
 .primary:hover{background:#066768}
@@ -70,7 +70,7 @@ Automatically clean, organize and standardize your data.</p>
   <div style="font-size:38px">📊</div>
   <h3>Upload Your Excel File</h3>
   <p class="muted">Click here to browse .xlsx, .xls or .csv files</p>
-  <input type="file" id="file" accept=".xlsx,.xls,.csv">
+  <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
 </label>
 
 <div id="fileName" class="status"></div>
@@ -247,56 +247,56 @@ function splitName(v){
 function getNames(row,cols){
  let first=firstValue(value(row,cols,"first"));
  let last=firstValue(value(row,cols,"last"));
- if(!first){
-   [first,last]=splitName(value(row,cols,"full"));
- }else if(!last && cols.full!==undefined){
+ if(cols.full!==undefined && !first){
    const parsed=splitName(value(row,cols,"full"));
-   last=parsed[1];
+   first=parsed[0];
+   if(!last)last=parsed[1];
  }
  return [first,last];
 }
 
 // Standardize every source profession into the four Nova Cares job-title groups.
 function classifyJobAndSpeciality(rawJob, rawSpeciality){
- let raw=text(rawJob).split(/[\\r\\n;,|]+/)[0].trim()
-   .replace(/\\s+or\\s*$/i,"").trim();
- let speciality=firstValue(rawSpeciality).replace(/\\s+or\\s*$/i,"").trim();
+ const raw=text(rawJob).split(/[\r\n|]+/)[0].trim().replace(/\s+or\s*$/i,"").trim();
+ let speciality=firstValue(rawSpeciality).replace(/\s+or\s*$/i,"").trim();
  if(!raw)return {job:"",speciality};
 
- const clean=s=>text(s).replace(/^[\\s\\-–—,:;|/]+|[\\s\\-–—,:;|/]+$/g,"")
-   .replace(/\\s+or\\s*$/i,"").replace(/\\s+/g," ").trim();
+ const clean=s=>text(s)
+  .replace(/^[\s\-–—,:;|/]+|[\s\-–—,:;|/]+$/g,"")
+  .replace(/\s+/g," ").trim();
+
  const patterns=[
-  {job:"RN",re:/\\b(registered\\s+nurse|rn)\\b/i},
-  {job:"LPN",re:/\\b(licensed\\s+practical\\s+nurse|licensed\\s+vocational\\s+nurse|lpn|lvn)\\b/i},
-  {job:"CNA",re:/\\b(certified\\s+nursing\\s+assistant|certified\\s+nurse\\s+assistant|nursing\\s+assistant|cna)\\b/i},
-  {job:"Allied",re:/\\b(allied(?:\\s+health)?|rrt|crt|rt|rrt\\s*\\/\\s*crt|spt|slp|speech\\s+language\\s+pathologist|speech\\s+language\\s+therapist|msw|lcsw|social\\s+worker|pharmacist|rph|pct|patient\\s+care\\s+technician|dietitian|dietician|ot|occupational\\s+therapist|pt|physical\\s+therapist|pta|physical\\s+therapist\\s+assistant|mlt|clt|mt|medical\\s+laboratory\\s+technician|medical\\s+technologist|x[- ]?ray|mri|ct|ultrasound|anesthesia\\s+tech(?:nician)?|anaesthesia\\s+tech(?:nician)?|surgical\\s+tech(?:nician)?|radiology\\s+tech(?:nician)?|radiologic\\s+tech(?:nologist)?|sonographer|respiratory\\s+(?:therapist|tech(?:nician)?)|physical\\s+therapist|occupational\\s+therapist|speech\\s+therapist|phlebotomist|medical\\s+assistant|ekg\\s+tech(?:nician)?|cardiac\\s+tech(?:nician)?|lab(?:oratory)?\\s+tech(?:nician)?|sterile\\s+processing)\\b/i}
+  {job:"RN",re:/\b(registered\s+nurse|rn)\b/i},
+  {job:"LPN",re:/\b(licensed\s+practical\s+nurse|licensed\s+vocational\s+nurse|lpn|lvn)\b/i},
+  {job:"CNA",re:/\b(certified\s+nursing\s+assistant|certified\s+nurse\s+assistant|nursing\s+assistant|cna)\b/i},
+  {job:"Allied",re:/\b(rrt\s*\/\s*crt|speech\s+language\s+pathologist|speech\s+language\s+therapist|occupational\s+therapist|physical\s+therapist\s+assistant|physical\s+therapist|social\s+worker|patient\s+care\s+technician|medical\s+laboratory\s+technician|medical\s+technologist|respiratory\s+(?:therapist|tech(?:nician)?)|radiologic\s+technologist|radiology\s+technician|anesthesia\s+technician|anaesthesia\s+technician|surgical\s+technician|sonographer|phlebotomist|pharmacist|dietitian|dietician|sterile\s+processing|medical\s+assistant|ekg\s+technician|cardiac\s+technician|laboratory\s+technician|x[- ]?ray|ultrasound|allied(?:\s+health)?|rrt|crt|spt|slp|msw|lcsw|rph|pct|pta|mlt|clt|mt|mri|ct|ot|pt)\b/i}
  ];
 
  for(const p of patterns){
   const m=p.re.exec(raw);
   if(!m)continue;
   let remainder=clean(raw.slice(0,m.index)+" "+raw.slice(m.index+m[0].length))
-   .replace(/\\b(nurse|nursing|travel|staff|healthcare|health)\\b/ig," ")
-   .replace(/[()[\\]]/g," ").replace(/\\s+/g," ").trim();
+   .replace(/\b(nurse|nursing|travel|staff|healthcare|health)\b/ig," ")
+   .replace(/[()[\]]/g," ")
+   .replace(/\s+/g," ").trim();
   if(!speciality){
-   speciality=remainder || (p.job==="Allied"?raw:"");
+   // Preserve the complete Allied discipline when the matched term is the title itself.
+   speciality=p.job==="Allied" ? clean(raw) : remainder;
+   speciality=speciality.replace(/\s*\((?:RRT|CRT|SLP|SPT|MSW|LCSW|RPH|PCT|PTA|MLT|CLT|MT|MRI|CT|OT|PT)\)\s*/ig," ").replace(/\s+/g," ").trim();
   }
   return {job:p.job,speciality};
  }
 
- // Standalone allied-health disciplines, including long-form titles.
- if(/\\b(technician|technologist|therapist|pathologist|sonographer|pharmacist|dietitian|dietician|social\\s+worker|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|phlebotomist|laboratory|x[- ]?ray|mri|ct)\\b/i.test(raw)){
-  if(!speciality)speciality=raw;
+ if(/\b(technician|technologist|therapist|pathologist|sonographer|pharmacist|dietitian|dietician|social\s+worker|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|phlebotomist|laboratory|x[- ]?ray|mri|ct)\b/i.test(raw)){
+  if(!speciality)speciality=clean(raw);
   return {job:"Allied",speciality};
  }
 
- const canonical=raw.match(/^(RN|LPN|LVN|CNA|Allied(?:\\s+Health)?)$/i);
+ const canonical=raw.match(/^(RN|LPN|LVN|CNA|Allied(?:\s+Health)?)$/i);
  if(canonical){
   const token=canonical[1].toUpperCase();
   return {job:token==="LVN"?"LPN":token==="ALLIED HEALTH"?"Allied":token,speciality};
  }
-
- // Unknown source labels stay visible for review; never silently misclassify.
  return {job:raw,speciality};
 }
 function cleanRow(row,cols){
@@ -336,15 +336,44 @@ function knownLayout(sheetName){
  return null;
 }
 
-fileInput.addEventListener("change",e=>{
+function selectFile(f){
+ const status=document.getElementById("status");
  workbook=null;
  cleanedRows=[];
- const f=e.target.files[0];
- document.getElementById("fileName").textContent=f?
- "Selected: "+f.name:"";
- document.getElementById("cleanBtn").disabled=!f;
  document.getElementById("result").classList.add("hidden");
- document.getElementById("status").textContent="";
+ document.getElementById("fileName").textContent="";
+ document.getElementById("cleanBtn").disabled=true;
+ status.textContent="";
+ if(!f)return;
+ const ext=(f.name.split(".").pop()||"").toLowerCase();
+ if(!["xlsx","xls","xlsm","csv"].includes(ext)){
+  status.textContent="Unsupported file. Please choose an .xlsx, .xls, .xlsm or .csv file.";
+  fileInput.value="";
+  return;
+ }
+ if(!f.size){
+  status.textContent="This file is empty. Please choose another workbook.";
+  fileInput.value="";
+  return;
+ }
+ document.getElementById("fileName").textContent="Selected: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
+ document.getElementById("cleanBtn").disabled=false;
+}
+fileInput.addEventListener("change",e=>selectFile(e.target.files&&e.target.files[0]));
+const uploadArea=document.querySelector(".upload");
+["dragenter","dragover"].forEach(type=>uploadArea.addEventListener(type,e=>{
+ e.preventDefault();e.stopPropagation();uploadArea.style.borderColor="#087f80";uploadArea.style.background="#eef9f8";
+}));
+["dragleave","drop"].forEach(type=>uploadArea.addEventListener(type,e=>{
+ e.preventDefault();e.stopPropagation();uploadArea.style.borderColor="";uploadArea.style.background="";
+}));
+uploadArea.addEventListener("drop",e=>{
+ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+ if(!f)return;
+ try{
+  const transfer=new DataTransfer();transfer.items.add(f);fileInput.files=transfer.files;
+ }catch(_){}
+ selectFile(f);
 });
 
 document.getElementById("cleanBtn").addEventListener("click",async()=>{
@@ -355,8 +384,12 @@ document.getElementById("cleanBtn").addEventListener("click",async()=>{
  status.textContent="Processing your workbook...";
 
  try{
+   if(typeof XLSX==="undefined" || typeof XLSX.read!=="function"){
+     throw new Error("The Excel reader could not load. Check your internet connection, refresh the page, and try again.");
+   }
    const data=await f.arrayBuffer();
    workbook=XLSX.read(data,{type:"array",cellDates:false});
+   if(!workbook.SheetNames || !workbook.SheetNames.length)throw new Error("No worksheets were found in this file.");
    cleanedRows=[];
 
    let processedSheets=0;
@@ -402,11 +435,14 @@ document.getElementById("cleanBtn").addEventListener("click",async()=>{
      }
    }
 
+   if(!processedSheets)throw new Error("No readable worksheets were found. Please check that the first rows contain column headings such as Name, Email, Phone or Job Title.");
+   if(!cleanedRows.length)throw new Error("Worksheets were found, but no candidate rows could be read. Please check the selected workbook.");
    showResults(processedSheets);
    status.textContent="Cleaning completed successfully!";
  }catch(err){
-   console.error(err);
-   status.textContent="Error: "+err.message;
+   console.error("Nova Cares Excel Cleaner:",err);
+   status.textContent="Could not process this file: "+(err&&err.message?err.message:"Unknown error");
+   document.getElementById("cleanBtn").disabled=false;
  }
 });
 
