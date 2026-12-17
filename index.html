@@ -283,6 +283,9 @@ function classifyJobAndSpeciality(rawJob, rawSpeciality){
    .replace(/\s+/g," ").trim();
   if(!speciality && remainder && !/^(i|ii|iii|iv|level\s+[1-4])$/i.test(remainder)){
    speciality=remainder;
+  } else if(!speciality && p.job==="Allied" && /\b(tech|technician|technologist|therapist|sonographer|phlebotomist|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|sterile processing)\b/i.test(raw)){
+   // A standalone allied discipline title is itself the speciality.
+   speciality=raw;
   }
   return {job:p.job,speciality};
  }
