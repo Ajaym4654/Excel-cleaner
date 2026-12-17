@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Cares | Excel Data Cleaner</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;font-family:Arial,sans-serif;color:#26343b}
+.container{max-width:1050px;margin:45px auto;padding:20px}
+.header{display:flex;align-items:center;gap:15px;margin-bottom:25px}
+.logo{font-size:25px;font-weight:800;color:#087f80}
+.logo span{color:#263d50}
+.card{background:white;border:1px solid #e2e9eb;border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:0 5px 20px #2030400a}
+h1{font-size:27px;margin:0 0 8px}
+.muted{color:#718087;font-size:14px;line-height:1.6}
+.upload{border:2px dashed #a8c9c8;border-radius:13px;padding:45px 15px;text-align:center;background:#f8fbfb;cursor:pointer}
+.upload:hover{border-color:#087f80;background:#f0f9f8}
+.upload input{display:none}
+button{border:0;border-radius:9px;padding:13px 23px;font-weight:700;cursor:pointer;font-size:14px}
+.primary{background:#087f80;color:white}
+.primary:hover{background:#066768}
+.secondary{background:#eaf1f2;color:#34474d}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat{background:#f3f8f8;padding:17px;border-radius:10px}
+.stat strong{display:block;font-size:23px;color:#087f80}
+.stat small{color:#748187}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rule{font-size:14px;color:#52646a}
+.rule:before{content:"✓";color:#087f80;font-weight:bold;margin-right:9px}
+.preview{overflow:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th{background:#087f80;color:white;text-align:left;padding:12px}
+td{padding:10px;border-bottom:1px solid #edf0f1}
+.status{margin-top:15px;font-size:14px;color:#087f80}
+.hidden{display:none}
+@media(max-width:600px){
+.container{margin:15px auto;padding:12px}
+.card{padding:18px}
+.rules{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr}
+h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="logo">NOVA <span>CARES</span></div>
+  <div class="muted">Excel Data Cleaner</div>
+</div>
+
+<div class="card">
+<h1>Healthcare Data Cleaner</h1>
+<p class="muted">Upload any supported healthcare candidate Excel workbook.
+Automatically clean, organize and standardize your data.</p>
+
+<label class="upload" for="file">
+  <div style="font-size:38px">📊</div>
+  <h3>Upload Your Excel File</h3>
+  <p class="muted">Click here to browse .xlsx, .xls or .csv files</p>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv">
+</label>
+
+<div id="fileName" class="status"></div>
+
+<div class="actions">
+<button class="primary" id="cleanBtn" disabled>Clean My Data</button>
+<button class="secondary" id="resetBtn">Reset</button>
+</div>
+<div id="status" class="status"></div>
+</div>
+
+<div class="card">
+<h3>Automatic Cleaning Rules</h3>
+<div class="rules">
+<div class="rule">One contact number only</div>
+<div class="rule">One email only</div>
+<div class="rule">One speciality only</div>
+<div class="rule">One city only</div>
+<div class="rule">Full US state names</div>
+<div class="rule">One ZIP code only</div>
+<div class="rule">Split first and last names</div>
+<div class="rule">Combine all worksheets</div>
+</div>
+</div>
+
+<div class="card hidden" id="result">
+<h3>Cleaning Results</h3>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><small>Records processed</small></div>
+<div class="stat"><strong id="sheets">0</strong><small>Sheets processed</small></div>
+<div class="stat"><strong id="missing">0</strong><small>Missing fields</small></div>
+</div>
+<div class="preview">
+<table>
+<thead><tr id="tableHead"></tr></thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+<div class="actions">
+<button class="primary" id="downloadBtn">⬇ Download Clean Excel</button>
+</div>
+</div>
+
+<p class="muted" style="text-align:center">
+Nova Cares Really Cares · Healthcare Data Management
+</p>
+</div>
+
+<script>
+const HEADERS = [
+"First Name","Last Name","Email","Number",
+"Job Title","Specialities","Zipcode","City","State"
+];
+
+const STATES = {
+AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",
+CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",
+FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",
+IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",
+KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",
+MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",
+MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",
+NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",
+NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",
+OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",
+SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",
+VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",
+WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia"
+};
+
+const ALIASES = {
+first:["first name","firstname","first","given name","fname"],
+last:["last name","lastname","last","surname","family name","lname"],
+full:["full name","candidate name","contact name","name"],
+email:["email","email address","e mail","e-mail","candidate email"],
+phone:["phone","phone number","mobile","mobile number","cell phone",
+"contact number","telephone","candidate phone","number"],
+job:["job title","title","position","job","role","designation",
+"profession","credential"],
+special:["speciality","specialities","specialty","specialties",
+"specialization","specialisation","clinical specialty","clinical speciality",
+"area of expertise","department","unit"],
+zip:["zip","zip code","zipcode","postal code","postcode"],
+city:["city","town","candidate city","current city"],
+state:["state","state code","state abbreviation","province","candidate state"]
+};
+
+let workbook = null;
+let cleanedRows = [];
+
+const fileInput = document.getElementById("file");
+
+function text(v){
+ if(v===null||v===undefined)return "";
+ return String(v).trim();
+}
+
+function norm(v){
+ return text(v).toLowerCase()
+ .replace(/[_\-/]+/g," ")
+ .replace(/[^a-z0-9 ]/g,"")
+ .replace(/\s+/g," ").trim();
+}
+
+function firstValue(v){
+ return text(v).split(/[\r\n;,|]+/)[0]
+ .split(/\s+or\s+/i)[0].trim();
+}
+
+function findColumns(headers){
+ const result={};
+ const normalized=headers.map(norm);
+
+ for(const field in ALIASES){
+   for(let i=0;i<normalized.length;i++){
+     if(ALIASES[field].some(a=>norm(a)===normalized[i])){
+       result[field]=i;
+       break;
+     }
+   }
+ }
+ return result;
+}
+
+function value(row,cols,field){
+ const i=cols[field];
+ return i===undefined?"":text(row[i]);
+}
+
+function firstEmail(v){
+ const matches=text(v).match(
+ /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig
+ );
+ return matches?matches[0]:"";
+}
+
+function firstPhone(v){
+ const chunks=text(v).split(/[\r\n;,|]+|\s+(?:\/|or|and)\s+/i);
+ for(const chunk of chunks){
+   const match=chunk.match(/(?:\+?\d[\d\s().-]{5,}\d)/);
+   if(match){
+     const digits=match[0].replace(/\D/g,"");
+     if(digits.length>=7 && digits.length<=15){
+       return (match[0].trim().startsWith("+")?"+":"")+digits;
+     }
+   }
+ }
+ return "";
+}
+
+function cleanState(v){
+ v=firstValue(v);
+ if(!v)return "";
+ const key=v.toUpperCase();
+ if(STATES[key])return STATES[key];
+
+ const found=Object.values(STATES).find(
+ s=>s.toLowerCase()===v.toLowerCase()
+ );
+ return found||v;
+}
+
+function cleanZip(v){
+ const match=firstValue(v).match(/\b\d{5}(?:-\d{4})?\b/);
+ return match?match[0]:firstValue(v);
+}
+
+function splitName(v){
+ v=firstValue(v).replace(/^(mr|mrs|ms|dr)\.?\s+/i,"");
+ const p=v.split(/\s+/).filter(Boolean);
+ return [p[0]||"",p.slice(1).join(" ")];
+}
+
+function getNames(row,cols){
+ let first=firstValue(value(row,cols,"first"));
+ let last=firstValue(value(row,cols,"last"));
+ if(!first){
+   [first,last]=splitName(value(row,cols,"full"));
+ }else if(!last && cols.full!==undefined){
+   const parsed=splitName(value(row,cols,"full"));
+   last=parsed[1];
+ }
+ return [first,last];
+}
+
+function cleanRow(row,cols){
+ const [first,last]=getNames(row,cols);
+ return [
+ first,
+ last,
+ firstEmail(value(row,cols,"email")),
+ firstPhone(value(row,cols,"phone")),
+ firstValue(value(row,cols,"job")),
+ firstValue(value(row,cols,"special")),
+ cleanZip(value(row,cols,"zip")),
+ firstValue(value(row,cols,"city")),
+ cleanState(value(row,cols,"state"))
+ ];
+}
+
+// Fallback for the previously supplied Nova Cares workbook layouts.
+function knownLayout(sheetName){
+ const s=sheetName.toLowerCase();
+ if(s==="nursing")return {
+ first:0,last:1,email:2,phone:3,job:4,state:5,special:13
+ };
+ if(s==="cna or lpn")return {
+ full:0,last:1,email:3,phone:4,job:5,city:6,state:7
+ };
+ if(s==="allied")return {
+ first:0,last:1,email:2,phone:3,job:4,city:5,state:6
+ };
+ return null;
+}
+
+fileInput.addEventListener("change",e=>{
+ workbook=null;
+ cleanedRows=[];
+ const f=e.target.files[0];
+ document.getElementById("fileName").textContent=f?
+ "Selected: "+f.name:"";
+ document.getElementById("cleanBtn").disabled=!f;
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("status").textContent="";
+});
+
+document.getElementById("cleanBtn").addEventListener("click",async()=>{
+ const f=fileInput.files[0];
+ if(!f)return;
+
+ const status=document.getElementById("status");
+ status.textContent="Processing your workbook...";
+
+ try{
+   const data=await f.arrayBuffer();
+   workbook=XLSX.read(data,{type:"array",cellDates:false});
+   cleanedRows=[];
+
+   let processedSheets=0;
+
+   for(const sheetName of workbook.SheetNames){
+     const sheet=workbook.Sheets[sheetName];
+     const matrix=XLSX.utils.sheet_to_json(sheet,{
+       header:1,defval:"",raw:false
+     });
+     if(!matrix.length)continue;
+
+     let headerIndex=0;
+     let cols={};
+     let best=0;
+
+     // Search the first 15 rows for a header row.
+     for(let i=0;i<Math.min(15,matrix.length);i++){
+       const found=findColumns(matrix[i]);
+       const score=Object.keys(found).length;
+       if(score>best){
+         best=score;
+         headerIndex=i;
+         cols=found;
+       }
+     }
+
+     if(best<2){
+       cols=knownLayout(sheetName);
+       if(!cols){
+         console.warn("Unrecognized sheet:",sheetName);
+         continue;
+       }
+       headerIndex=0;
+     }
+
+     processedSheets++;
+
+     for(let i=headerIndex+1;i<matrix.length;i++){
+       const row=cleanRow(matrix[i],cols);
+       if(row.some(v=>String(v).trim())){
+         cleanedRows.push(row);
+       }
+     }
+   }
+
+   showResults(processedSheets);
+   status.textContent="Cleaning completed successfully!";
+ }catch(err){
+   console.error(err);
+   status.textContent="Error: "+err.message;
+ }
+});
+
+function showResults(sheetCount){
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("total").textContent=
+ cleanedRows.length.toLocaleString();
+ document.getElementById("sheets").textContent=sheetCount;
+
+ let missing=0;
+ cleanedRows.forEach(row=>{
+   missing+=row.filter(v=>!v).length;
+ });
+ document.getElementById("missing").textContent=missing.toLocaleString();
+
+ document.getElementById("tableHead").innerHTML=
+ HEADERS.map(h=>`<th>${h}</th>`).join("");
+
+ document.getElementById("tableBody").innerHTML=
+ cleanedRows.slice(0,30).map(row=>
+ `<tr>${row.map(v=>`<td>${escapeHTML(v)}</td>`).join("")}</tr>`
+ ).join("");
+}
+
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+document.getElementById("downloadBtn").addEventListener("click",()=>{
+ if(!cleanedRows.length)return;
+
+ const data=[HEADERS,...cleanedRows];
+ const ws=XLSX.utils.aoa_to_sheet(data);
+ ws["!cols"]=[
+ {wch:20},{wch:22},{wch:34},{wch:20},
+ {wch:24},{wch:30},{wch:14},{wch:22},{wch:22}
+ ];
+ ws["!autofilter"]={ref:`A1:I${cleanedRows.length+1}`};
+ ws["!freeze"]={xSplit:0,ySplit:1};
+
+ const out=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(out,ws,"All Candidates");
+
+ XLSX.writeFile(out,"Nova_Cares_Cleaned_Data.xlsx");
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ fileInput.value="";
+ workbook=null;
+ cleanedRows=[];
+ document.getElementById("fileName").textContent="";
+ document.getElementById("status").textContent="";
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("cleanBtn").disabled=true;
+});
+</script>
+</body>
+</html>
