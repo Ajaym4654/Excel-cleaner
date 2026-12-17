@@ -4,13 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f80">
+<meta name="description" content="Nova Cares Healthcare Excel Data Cleaner">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <title>Nova Cares | Excel Data Cleaner</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7f8;font-family:Arial,sans-serif;color:#26343b}
 .container{max-width:1050px;margin:45px auto;padding:20px}
-.header{display:flex;align-items:center;gap:15px;margin-bottom:25px}
+.header{display:flex;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}.install-btn{margin-left:auto;background:#087f80;color:#fff;padding:11px 17px}.install-btn:hover{background:#066768}
 .logo{font-size:25px;font-weight:800;color:#087f80}
 .logo span{color:#263d50}
 .card{background:white;border:1px solid #e2e9eb;border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:0 5px 20px #2030400a}
@@ -53,6 +58,7 @@ h1{font-size:22px}
 <div class="header">
   <div class="logo">NOVA <span>CARES</span></div>
   <div class="muted">Excel Data Cleaner</div>
+  <button class="install-btn" id="installBtn" type="button">＋ Install App</button>
 </div>
 
 <div class="card">
@@ -409,6 +415,32 @@ document.getElementById("resetBtn").addEventListener("click",()=>{
  document.getElementById("result").classList.add("hidden");
  document.getElementById("cleanBtn").disabled=true;
 });
+
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+installBtn.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  } else if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+    alert("Nova Cares Excel Cleaner is already installed on this device.");
+  } else {
+    alert("Install Nova Cares Excel Cleaner:\n\nAndroid / Chrome: Browser menu (⋮) → Install app / Add to Home screen.\n\niPhone / iPad: Share → Add to Home Screen.\n\nComputer: Use the install icon in Chrome or Edge address bar, or browser menu.");
+  }
+});
+window.addEventListener("appinstalled", () => {
+  installBtn.textContent = "App Installed";
+  installBtn.disabled = true;
+});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(console.error));
+}
+
 </script>
 </body>
 </html>
