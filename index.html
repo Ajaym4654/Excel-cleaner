@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087f80">
-<meta name="description" content="A simple, modern tool to clean and standardize healthcare candidate spreadsheets.">
+<meta name="theme-color" content="#f6f9fc">
+<meta name="description" content="A modern tool to clean and standardize healthcare candidate spreadsheets.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -13,172 +12,192 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
- --ink:#172b3a;--muted:#708293;--teal:#087f80;--teal-dark:#06686a;
- --mint:#e8f7f4;--line:#e4edf0;--surface:#fff;--bg:#f4f8fb;
- --shadow:0 18px 55px rgba(24,55,75,.08);--shadow-hover:0 24px 65px rgba(24,55,75,.13)
+ --ink:#17283c;--muted:#718196;--teal:#07877f;--teal2:#12a99b;--mint:#e9f8f5;
+ --line:#e5edf2;--paper:#fff;--canvas:#f5f8fc;--blue:#5478d9;
+ --shadow:0 18px 55px rgba(24,48,76,.075);--shadow2:0 24px 65px rgba(24,48,76,.12)
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
- margin:0;min-height:100vh;color:var(--ink);
- font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- background:radial-gradient(ellipse at 8% 0%,rgba(101,213,193,.18),transparent 34%),
- radial-gradient(ellipse at 96% 12%,rgba(120,167,255,.14),transparent 30%),var(--bg);
- -webkit-font-smoothing:antialiased
-}
-.container{width:min(1080px,100% - 40px);margin:0 auto;padding:30px 0 42px}
-.header{display:flex;align-items:center;gap:13px;margin-bottom:34px;flex-wrap:wrap;animation:rise .65s both}
-.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.09em;font-size:14px;color:#233c4b}
-.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:white;background:linear-gradient(145deg,#0da99a,#08727d);box-shadow:0 8px 20px rgba(8,127,128,.22)}
-.brand-mark svg{width:23px;height:23px}
-.header-note{color:var(--muted);font-size:13px;border-left:1px solid #d9e4e8;padding-left:14px}
-.install-btn{margin-left:auto!important}
-button{
- border:0;border-radius:12px;padding:13px 20px;font-weight:750;cursor:pointer;font-size:14px;
- transition:transform .22s ease,box-shadow .22s ease,background .22s ease,color .22s ease,opacity .22s ease;
- font-family:inherit
-}
-button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(20,80,90,.16)}
-button:not(:disabled):active{transform:translateY(0) scale(.98)}
-button:focus-visible,.upload:focus-within{outline:3px solid rgba(8,127,128,.25);outline-offset:3px}
-.primary{color:#fff;background:linear-gradient(135deg,#0b9990,#08727d);box-shadow:0 8px 18px rgba(8,127,128,.18)}
-.primary:hover{background:linear-gradient(135deg,#087f80,#075f6a)}
-.secondary,.install-btn{color:#34515d;background:#edf4f5}
-button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
-.card{
- position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);
- border:1px solid rgba(222,234,238,.9);border-radius:23px;padding:30px;margin-bottom:20px;
- box-shadow:var(--shadow);animation:rise .7s both;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease
-}
-.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:#d3e8e7}
-.card:nth-of-type(2){animation-delay:.08s}.card:nth-of-type(3){animation-delay:.16s}
-h1{font-size:clamp(27px,4vw,38px);line-height:1.13;letter-spacing:-.045em;margin:0 0 10px;font-weight:820}
-h3{font-size:17px;letter-spacing:-.02em;margin:0 0 16px}
-.muted{color:var(--muted);font-size:14px;line-height:1.7;margin:0}
-.hero-copy{max-width:650px;margin-bottom:25px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#087b78;background:#e9f7f4;border:1px solid #d6efea;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:15px}
-.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#0ba58e;box-shadow:0 0 0 4px rgba(11,165,142,.12)}
-.upload{
- position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
- width:100%;min-height:245px;border:1.7px dashed #a9cfcc;border-radius:19px;padding:34px 18px;
- text-align:center;background:linear-gradient(145deg,#f7fcfb,#f4f9ff);cursor:pointer;
- transition:border-color .25s ease,background .25s ease,transform .25s ease,box-shadow .25s ease
-}
-.upload:hover,.upload:focus-within{border-color:#078c88;background:linear-gradient(145deg,#effaf7,#f2f7ff);transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(8,127,128,.05)}
-.upload-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:19px;background:#e2f5f1;color:#087f80;font-size:30px;box-shadow:0 8px 20px rgba(8,127,128,.08);transition:transform .3s ease}
-.upload:hover .upload-icon{transform:translateY(-4px) rotate(-4deg)}
-.upload h3{margin:4px 0 0;font-size:18px}
-.upload .muted{font-size:13px}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 4% 0%,rgba(98,218,194,.15),transparent 31%),radial-gradient(ellipse at 100% 5%,rgba(118,156,255,.13),transparent 29%),var(--canvas);-webkit-font-smoothing:antialiased}
+button{font:inherit}
+button:focus-visible,.upload:focus-within{outline:3px solid rgba(7,135,127,.24);outline-offset:3px}
+.app-shell{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:22px 0 48px}
+.topbar{height:66px;display:flex;align-items:center;gap:14px;margin-bottom:36px;animation:fadeDown .65s both}
+.brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:850;letter-spacing:.075em;color:#24394e}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(145deg,#13b5a3,#08767e);box-shadow:0 8px 22px rgba(8,135,127,.22)}
+.brand-icon svg{width:22px;height:22px}
+.topbar-label{padding-left:14px;border-left:1px solid #dce5ed;color:#8a98a9;font-size:13px}
+.topbar-spacer{flex:1}
+.install-btn,.button{border:0;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:750;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,background .22s ease,color .22s ease}
+.install-btn{background:#fff;color:#3e566b;border:1px solid var(--line);box-shadow:0 4px 14px rgba(23,40,60,.04)}
+.install-btn:hover,.button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 24px rgba(28,69,83,.14)}
+.install-btn:active,.button:active:not(:disabled){transform:translateY(0) scale(.985)}
+.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(390px,.96fr);gap:46px;align-items:center;margin-bottom:28px}
+.hero-copy{padding:10px 0 20px;animation:rise .7s .05s both}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:99px;background:#e8f7f3;border:1px solid #d6eee8;color:#087d75;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#0ba88f;box-shadow:0 0 0 4px rgba(11,168,143,.12)}
+h1{max-width:590px;font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.058em;font-weight:850;margin:0 0 18px}
+h1 .accent{color:var(--teal)}
+.lead{max-width:520px;color:var(--muted);font-size:15px;line-height:1.8;margin:0}
+.hero-points{display:flex;flex-wrap:wrap;gap:10px 17px;margin-top:26px}
+.hero-point{display:flex;align-items:center;gap:7px;color:#53677b;font-size:12px;font-weight:650}
+.hero-point svg{width:16px;height:16px;color:#0a9b86}
+.upload-card{position:relative;overflow:hidden;background:rgba(255,255,255,.92);border:1px solid rgba(225,235,240,.95);border-radius:25px;padding:26px;box-shadow:var(--shadow);animation:rise .75s .13s both;transition:transform .3s ease,box-shadow .3s ease}
+.upload-card:hover{transform:translateY(-4px);box-shadow:var(--shadow2)}
+.upload-card:before{content:"";position:absolute;width:210px;height:210px;right:-105px;top:-115px;border-radius:50%;background:radial-gradient(circle,rgba(38,190,164,.14),transparent 68%);pointer-events:none}
+.upload-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.upload-card-head h2{font-size:16px;letter-spacing:-.025em;margin:0}
+.secure-tag{display:inline-flex;align-items:center;gap:6px;color:#0b897c;background:#eaf8f4;padding:6px 9px;border-radius:99px;font-size:10px;font-weight:800}
+.secure-tag svg{width:12px;height:12px}
+.upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:225px;padding:25px 15px;border:1.7px dashed #a9ceca;border-radius:19px;background:linear-gradient(145deg,#f6fcfa,#f5f8ff);cursor:pointer;transition:border-color .25s ease,background .25s ease,transform .25s ease,box-shadow .25s ease}
+.upload:hover,.upload.drag-active{border-color:#078d83;background:linear-gradient(145deg,#edfaf6,#f1f6ff);transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(8,135,127,.06)}
 .upload input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-#browseBtn{margin-top:13px}
-.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:20px}
-.status{margin-top:13px;font-size:13px;color:#087b78;line-height:1.6;overflow-wrap:anywhere}
-#fileName{font-weight:700;color:#3b6570}
-.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}
-.rule{font-size:13px;color:#526775;display:flex;align-items:center;gap:10px;transition:color .2s ease,transform .2s ease}
-.rule:before{content:"✓";flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border-radius:7px;background:#e6f6f1;color:#078879;font-weight:900;font-size:12px}
-.rule:hover{color:#087f80;transform:translateX(3px)}
+.upload-icon{width:59px;height:59px;display:grid;place-items:center;border-radius:18px;background:#e2f5ef;color:#07877f;box-shadow:0 8px 20px rgba(8,135,127,.09);transition:transform .3s ease}
+.upload-icon svg{width:29px;height:29px}
+.upload:hover .upload-icon,.upload.drag-active .upload-icon{transform:translateY(-5px) rotate(-4deg)}
+.upload h3{font-size:16px;margin:2px 0 0;letter-spacing:-.02em}
+.upload .muted{font-size:12px;line-height:1.65;color:#8795a5}
+.file-types{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.file-type{padding:4px 8px;border:1px solid #e5edf1;background:#fff;border-radius:7px;color:#78899b;font-size:10px;font-weight:750}
+.browse-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.button svg{width:16px;height:16px}
+.primary{color:#fff;background:linear-gradient(135deg,#0ca594,#08777d);box-shadow:0 8px 18px rgba(8,135,127,.18)}
+.primary:hover:not(:disabled){background:linear-gradient(135deg,#078b80,#075f70)}
+.secondary{color:#40566b;background:#eef3f6}
+.button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+#browseBtn{flex:1}
+#fileName{min-width:0;color:#3a7880;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.actions .button{min-height:43px}
+.status{margin-top:11px;color:#087d76;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:36px 0 16px;animation:rise .7s .2s both}
+.section-heading h2{font-size:19px;letter-spacing:-.035em;margin:0 0 5px}
+.section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.rules-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;animation:rise .75s .24s both}
+.rule-card{display:flex;align-items:center;gap:11px;min-height:72px;padding:14px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px rgba(25,53,79,.025);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.rule-card:hover{transform:translateY(-3px);border-color:#c9e5df;box-shadow:0 12px 24px rgba(25,75,77,.07)}
+.rule-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#eaf7f4;color:#0b8b7d;font-size:15px;font-weight:850}
+.rule-text{color:#52677a;font-size:11px;font-weight:700;line-height:1.45}
+.results-card{margin-top:32px;padding:25px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);animation:rise .45s both}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.results-title{display:flex;align-items:center;gap:11px}
+.results-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#e8f7f3;color:#07877f;font-size:19px}
+.results-title h2{font-size:17px;margin:0 0 3px;letter-spacing:-.025em}
+.results-title p{font-size:11px;color:var(--muted);margin:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
-.stat{background:linear-gradient(145deg,#f4faf9,#f5f8fc);border:1px solid #e8f0f1;padding:18px;border-radius:15px;transition:transform .22s ease,border-color .22s ease}
-.stat:hover{transform:translateY(-3px);border-color:#c7e5e0}
-.stat strong{display:block;font-size:26px;letter-spacing:-.04em;color:#087f80;margin-bottom:3px}
-.stat small{color:#748795;font-size:12px;font-weight:650}
-.preview{overflow:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}
-th{position:sticky;top:0;background:#eaf5f3;color:#22545a;text-align:left;padding:13px;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
-td{padding:11px 13px;border-bottom:1px solid #edf2f4;color:#425766;background:#fff}
+.stat{padding:17px 18px;border-radius:15px;border:1px solid #e7eff1;background:linear-gradient(145deg,#f7fbfa,#f7f9fd);transition:transform .22s ease,border-color .22s ease}
+.stat:hover{transform:translateY(-3px);border-color:#c7e5df}
+.stat strong{display:block;font-size:26px;line-height:1.15;letter-spacing:-.05em;color:#07877f;margin-bottom:4px}
+.stat small{color:#7b8b9b;font-size:11px;font-weight:700}
+.preview{overflow:auto;margin-top:20px;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px;white-space:nowrap}
+th{position:sticky;top:0;background:#edf7f4;color:#2d625f;text-align:left;padding:12px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+td{padding:10px 12px;border-bottom:1px solid #edf1f4;color:#465b6d;background:#fff}
 tbody tr{transition:background .18s ease}
-tbody tr:hover td{background:#f4fbf9}
+tbody tr:hover td{background:#f3faf8}
 tbody tr:last-child td{border-bottom:0}
 .hidden{display:none!important}
-.footer{padding:14px 0 0;text-align:center;color:#91a0aa;font-size:12px}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:650px){
- .container{width:min(100% - 24px,1080px);padding:18px 0 28px}
- .header{margin-bottom:22px;gap:10px}
- .header-note{font-size:12px;padding-left:10px}
- .install-btn{padding:10px 12px;font-size:12px}
- .card{padding:20px;border-radius:19px;margin-bottom:15px}
- .upload{min-height:215px;padding:27px 13px}
- .rules{grid-template-columns:1fr;gap:12px}
- .stats{grid-template-columns:1fr;gap:9px}
- .stat{padding:14px 16px}
- .stat strong{font-size:23px}
- .actions button{flex:1}
+.footer{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:34px;color:#94a1af;font-size:11px}
+.footer-dot{width:4px;height:4px;border-radius:50%;background:#a6b3bf}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:940px){.hero{grid-template-columns:1fr;gap:20px}.hero-copy{padding-bottom:0}.lead{max-width:650px}.upload-card{max-width:680px;width:100%;margin:0 auto}.rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .app-shell{width:calc(100% - 26px);padding:12px 0 30px}
+ .topbar{height:55px;margin-bottom:23px;gap:9px}.brand{font-size:12px;gap:8px}.brand-icon{width:36px;height:36px;border-radius:12px}.topbar-label{font-size:11px;padding-left:9px}.install-btn{padding:10px 11px;font-size:11px}
+ .hero{gap:17px;margin-bottom:22px}.hero-copy{padding:0 1px}.eyebrow{font-size:9px;margin-bottom:14px}h1{font-size:39px;line-height:1.06;margin-bottom:12px}.lead{font-size:13px;line-height:1.7}.hero-points{gap:9px 13px;margin-top:17px}.hero-point{font-size:10px}
+ .upload-card{padding:17px;border-radius:20px}.upload-card-head h2{font-size:14px}.secure-tag{font-size:9px}.upload{min-height:205px;padding:20px 12px}.upload-icon{width:52px;height:52px}.upload h3{font-size:14px}.upload .muted{font-size:11px}.browse-row{gap:8px}.button{font-size:12px;padding:12px 13px}
+ .section-heading{margin:27px 0 13px;align-items:start;flex-direction:column;gap:5px}.section-heading h2{font-size:17px}.rules-grid{gap:8px}.rule-card{min-height:64px;padding:10px;gap:8px;border-radius:12px}.rule-icon{width:29px;height:29px;flex-basis:29px;border-radius:9px}.rule-text{font-size:10px}
+ .results-card{padding:16px;margin-top:22px;border-radius:18px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.stat small{font-size:10px}.results-title h2{font-size:15px}.preview{margin-top:15px}
+ .footer{margin-top:25px;font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="app-shell">
+<header class="topbar">
+ <div class="brand">
+  <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12m6-12v12M3 15h18"/></svg></span>
+  <span>HEALTH DATA</span>
+ </div>
+ <span class="topbar-label">Excel Cleaner</span>
+ <span class="topbar-spacer"></span>
+ <button class="install-btn" id="installBtn" type="button">＋ Install App</button>
+</header>
 
-<div class="header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12m6-12v12M3 15h18"/></svg></span><span>HEALTH DATA</span></div>
-  <div class="header-note">Excel Data Cleaner</div>
-  <button class="install-btn" id="installBtn" type="button">＋ Install App</button>
-</div>
+<main>
+ <section class="hero">
+  <div class="hero-copy">
+   <div class="eyebrow">Smart spreadsheet workspace</div>
+   <h1>Messy data in.<br><span class="accent">Clean data out.</span></h1>
+   <p class="lead">A simpler way to organize healthcare candidate spreadsheets. Upload your workbook, standardize candidate details, and download a clean file in moments.</p>
+   <div class="hero-points">
+    <span class="hero-point"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Multiple sheets supported</span>
+    <span class="hero-point"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Standardized job titles</span>
+    <span class="hero-point"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Excel-ready export</span>
+   </div>
+  </div>
 
-<div class="card">
-<div class="eyebrow">Smart spreadsheet cleanup</div>
-<h1>Clean your candidate data.<br>Keep your workflow simple.</h1>
-<p class="muted hero-copy">Upload an Excel workbook or CSV and turn scattered candidate details into one clean, organized spreadsheet.</p>
+  <section class="upload-card" aria-label="Upload spreadsheet">
+   <div class="upload-card-head">
+    <h2>Upload your workbook</h2>
+    <span class="secure-tag"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5 13 3.5v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4l5-2Z" stroke="currentColor" stroke-width="1.4"/><path d="m5.5 8 1.6 1.6 3.4-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Local file processing</span>
+   </div>
+   <label class="upload" for="file">
+    <span class="upload-icon"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V4m0 0L8.5 9.5M14 4l5.5 5.5"/><path d="M5 17v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></span>
+    <h3>Drop your Excel file here</h3>
+    <p class="muted">Drag and drop a file, or browse from your device</p>
+    <span class="file-types"><span class="file-type">XLSX</span><span class="file-type">XLS</span><span class="file-type">XLSM</span><span class="file-type">CSV</span></span>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+   </label>
+   <div class="browse-row">
+    <button class="button secondary" id="browseBtn" type="button">Browse files</button>
+    <span id="fileName" class="status"></span>
+   </div>
+   <div class="actions">
+    <button class="button primary" id="cleanBtn" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 2-8 10h6l-1 6 9-11h-6l1-5Z"/></svg>Clean spreadsheet</button>
+    <button class="button secondary" id="resetBtn" type="button">Reset</button>
+   </div>
+   <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+ </section>
 
-<label class="upload" for="file">
-  <div class="upload-icon">📊</div>
-  <h3>Upload Your Excel File</h3>
-  <p class="muted">Drop your file here, or use the browse button below<br>.xlsx · .xls · .xlsm · .csv</p>
-  <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
-</label>
-<button class="secondary" id="browseBtn" type="button" style="margin-top:12px">Browse Files</button>
+ <section aria-labelledby="features-title">
+  <div class="section-heading">
+   <div><h2 id="features-title">Everything organized, automatically</h2><p>Consistent candidate information, ready for your next step.</p></div>
+  </div>
+  <div class="rules-grid">
+   <div class="rule-card"><span class="rule-icon">01</span><span class="rule-text">One contact number per candidate</span></div>
+   <div class="rule-card"><span class="rule-icon">02</span><span class="rule-text">One valid email address</span></div>
+   <div class="rule-card"><span class="rule-icon">03</span><span class="rule-text">Standard job title and speciality</span></div>
+   <div class="rule-card"><span class="rule-icon">04</span><span class="rule-text">Consistent city and ZIP code</span></div>
+   <div class="rule-card"><span class="rule-icon">05</span><span class="rule-text">Full US state names</span></div>
+   <div class="rule-card"><span class="rule-icon">06</span><span class="rule-text">First and last name separated</span></div>
+   <div class="rule-card"><span class="rule-icon">07</span><span class="rule-text">Multiple worksheets combined</span></div>
+   <div class="rule-card"><span class="rule-icon">08</span><span class="rule-text">Clean, downloadable Excel output</span></div>
+  </div>
+ </section>
 
-<div id="fileName" class="status"></div>
-
-<div class="actions">
-<button class="primary" id="cleanBtn" disabled>Clean My Data</button>
-<button class="secondary" id="resetBtn">Reset</button>
+ <section class="results-card hidden" id="result" aria-labelledby="results-heading">
+  <div class="results-head">
+   <div class="results-title">
+    <span class="results-icon">✓</span>
+    <span><h2 id="results-heading">Your cleaning results</h2><p>Review the cleaned records before downloading.</p></span>
+   </div>
+   <button class="button primary" id="downloadBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0 4-4m-4 4-4-4M3 16v2h14v-2"/></svg>Download Excel</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><strong id="total">0</strong><small>Records processed</small></div>
+   <div class="stat"><strong id="sheets">0</strong><small>Worksheets processed</small></div>
+   <div class="stat"><strong id="missing">0</strong><small>Missing fields</small></div>
+  </div>
+  <div class="preview"><table><thead><tr id="tableHead"></tr></thead><tbody id="tableBody"></tbody></table></div>
+ </section>
+</main>
+<footer class="footer"><span>Healthcare Excel Cleaner</span><span class="footer-dot"></span><span>Clean data. Clear workflow.</span></footer>
 </div>
-<div id="status" class="status"></div>
-</div>
-
-<div class="card">
-<h3>What gets cleaned automatically</h3>
-<div class="rules">
-<div class="rule">One contact number only</div>
-<div class="rule">One email only</div>
-<div class="rule">One speciality only</div>
-<div class="rule">One city only</div>
-<div class="rule">Full US state names</div>
-<div class="rule">One ZIP code only</div>
-<div class="rule">Split first and last names</div>
-<div class="rule">Combine all worksheets</div>
-</div>
-</div>
-
-<div class="card hidden" id="result">
-<h3>Cleaning Results</h3>
-<div class="stats">
-<div class="stat"><strong id="total">0</strong><small>Records processed</small></div>
-<div class="stat"><strong id="sheets">0</strong><small>Sheets processed</small></div>
-<div class="stat"><strong id="missing">0</strong><small>Missing fields</small></div>
-</div>
-<div class="preview">
-<table>
-<thead><tr id="tableHead"></tr></thead>
-<tbody id="tableBody"></tbody>
-</table>
-</div>
-<div class="actions">
-<button class="primary" id="downloadBtn">⬇ Download Clean Excel</button>
-</div>
-</div>
-
-<p class="muted" style="text-align:center">
-Clean data. Clear workflow.
-</p>
-</div>
-
 <script>
 const HEADERS = [
 "First Name","Last Name","Email","Number",
@@ -322,15 +341,12 @@ function classifyJobAndSpeciality(rawJob, rawSpeciality){
  let speciality=firstValue(rawSpeciality).replace(/\s+or\s*$/i,"").trim();
  if(!raw)return {job:"",speciality};
 
- const clean=s=>text(s)
-  .replace(/^[\s\-–—,:;|/]+|[\s\-–—,:;|/]+$/g,"")
-  .replace(/\s+/g," ").trim();
-
+ const clean=s=>text(s).replace(/^[\s\-–—,:;|/]+|[\s\-–—,:;|/]+$/g,"").replace(/\s+/g," ").trim();
  const patterns=[
   {job:"RN",re:/\b(registered\s+nurse|rn)\b/i},
   {job:"LPN",re:/\b(licensed\s+practical\s+nurse|licensed\s+vocational\s+nurse|lpn|lvn)\b/i},
   {job:"CNA",re:/\b(certified\s+nursing\s+assistant|certified\s+nurse\s+assistant|nursing\s+assistant|cna)\b/i},
-  {job:"Allied",re:/\b(rrt\s*\/\s*crt|speech\s+language\s+pathologist|speech\s+language\s+therapist|occupational\s+therapist|physical\s+therapist\s+assistant|physical\s+therapist|social\s+worker|patient\s+care\s+technician|medical\s+laboratory\s+technician|medical\s+technologist|respiratory\s+(?:therapist|tech(?:nician)?)|radiologic\s+technologist|radiology\s+technician|anesthesia\s+tech(?:nician)?|anaesthesia\s+tech(?:nician)?|surgical\s+tech(?:nician)?|radiology\s+tech(?:nician)?|sonographer|phlebotomist|pharmacist|dietitian|dietician|sterile\s+processing|medical\s+assistant|ekg\s+technician|cardiac\s+technician|laboratory\s+technician|x[- ]?ray|ultrasound|allied(?:\s+health)?|rrt|crt|spt|slp|msw|lcsw|rph|pct|pta|mlt|clt|mt|mri|ct|ot|pt)\b/i}
+  {job:"Allied",re:/\b(rrt\s*\/\s*crt|medical\s+(?:laboratory|lab)\s+tech(?:nician)?|med(?:ical)?\s+lab\s+tech(?:nician)?|echocardiography\s+tech(?:nician)?|echo\s+tech(?:nician)?|cardiac\s+sonographer|catheterization\s+lab\s+tech(?:nician)?|cath\s+lab\s+tech(?:nician)?|speech\s+language\s+pathologist|speech\s+language\s+therapist|occupational\s+therapist|physical\s+therapist\s+assistant|physical\s+therapist|social\s+worker|patient\s+care\s+technician|medical\s+technologist|respiratory\s+(?:therapist|tech(?:nician)?)|radiologic\s+technologist|radiology\s+tech(?:nician)?|anesthesia\s+tech(?:nician)?|anaesthesia\s+tech(?:nician)?|surgical\s+tech(?:nician)?|sonographer|phlebotomist|pharmacist|dietitian|dietician|sterile\s+processing|medical\s+assistant|ekg\s+tech(?:nician)?|cardiac\s+tech(?:nician)?|laboratory\s+tech(?:nician)?|x[- ]?ray|ultrasound|allied(?:\s+health)?|rrt|crt|spt|slp|msw|lcsw|rph|pct|pta|mlt|clt|mt|mri|ct|ot|pt)\b/i}
  ];
 
  for(const p of patterns){
@@ -338,24 +354,21 @@ function classifyJobAndSpeciality(rawJob, rawSpeciality){
   if(!m)continue;
   let remainder=clean(raw.slice(0,m.index)+" "+raw.slice(m.index+m[0].length))
    .replace(/\b(nurse|nursing|travel|staff|healthcare|health)\b/ig," ")
-   .replace(/[()[\]]/g," ")
-   .replace(/\s+/g," ").trim();
+   .replace(/[()[\]]/g," ").replace(/\s+/g," ").trim();
   if(!speciality){
    const fullLabel=clean(raw)
     .replace(/^\s*allied(?:\s+health)?\s*[-:|]?\s*/i,"")
     .replace(/\s*\((?:RRT|CRT|SLP|SPT|MSW|LCSW|RPH|PCT|PTA|MLT|CLT|MT|MRI|CT|OT|PT)\)\s*/ig," ")
     .replace(/\s+/g," ").trim();
-   const remainderIsOnlyCode=/^(RRT|CRT|SLP|SPT|MSW|LCSW|RPH|PCT|PTA|MLT|CLT|MT|MRI|CT|OT|PT)$/i.test(remainder);
-   speciality=p.job==="Allied" ? (remainder && !remainderIsOnlyCode ? remainder : (fullLabel || clean(raw))) : remainder;
+   const codeOnly=/^(RRT|CRT|SLP|SPT|MSW|LCSW|RPH|PCT|PTA|MLT|CLT|MT|MRI|CT|OT|PT)$/i.test(remainder);
+   speciality=p.job==="Allied"?(remainder&&!codeOnly?remainder:(fullLabel||clean(raw))):remainder;
   }
   return {job:p.job,speciality};
  }
 
  if(/\b(technician|technologist|therapist|pathologist|sonographer|pharmacist|dietitian|dietician|social\s+worker|respiratory|radiology|radiologic|anesthesia|anaesthesia|surgical|ultrasound|phlebotomist|laboratory|x[- ]?ray|mri|ct)\b/i.test(raw)){
-  if(!speciality)speciality=clean(raw);
-  return {job:"Allied",speciality};
+  return {job:"Allied",speciality:speciality||clean(raw)};
  }
-
  const canonical=raw.match(/^(RN|LPN|LVN|CNA|Allied(?:\s+Health)?)$/i);
  if(canonical){
   const token=canonical[1].toUpperCase();
@@ -602,5 +615,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 </script>
+</body>
+</html>
+
 </body>
 </html>
