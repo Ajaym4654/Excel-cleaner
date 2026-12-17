@@ -264,14 +264,15 @@ function cleanRow(row,cols){
  // Split combined RN titles into the correct columns.
  // Examples: RN-Oncology, RN-ICU/Critical Care, RN-Med/Surg.
  // Output: Job Title = RN; Specialities = the text after the hyphen.
- const rnSpecialty=job.match(/^RN\\s*[-–—]\\s*(.+?)\\s*$/i);
+ // Normalize combined RN job titles. The source workbook puts the
+ // specialty after RN- in the Job Title column, so move it to Specialities.
+ job=job.replace(/\\s+or\\s*$/i,"").trim();
+ const rnSpecialty=job.match(/^RN\\s*[-–—]\\s*(.+)$/i);
  if(rnSpecialty){
    job="RN";
-   if(!special) special=rnSpecialty[1].trim();
+   const extractedSpecialty=rnSpecialty[1].trim().replace(/\\s+or\\s*$/i,"").trim();
+   if(extractedSpecialty && !special) special=extractedSpecialty;
  }
-
- // Remove a leftover standalone "or" at the end of imported values.
- job=job.replace(/\\s+or\\s*$/i,"").trim();
  special=special.replace(/\\s+or\\s*$/i,"").trim();
 
  return [
