@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Nova Cares Excel Data Cleaner",
+  "short_name": "Nova Excel Cleaner",
+  "description": "Clean and standardize healthcare candidate Excel workbooks.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f8",
+  "theme_color": "#087f80",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
