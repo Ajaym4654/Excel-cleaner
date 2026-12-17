@@ -264,7 +264,9 @@ function cleanRow(row,cols){
  // The source data combines RN and specialty in one field (RN-Oncology).
  // Split it reliably into Job Title = RN and Specialities = Oncology.
  job=job.replace(/\s+or\s*$/i,"").trim();
- const rnSpecialty=job.match(/^RN\s*[-–—]\s*(.+)$/i);
+ // Handle both formats: "RN-Oncology" and "RN Oncology".
+ // Also tolerate extra spaces and common dash characters.
+ const rnSpecialty=job.match(/^RN(?:\s*[-–—]\s*|\s+)(.+)$/i);
  if(rnSpecialty){
    job="RN";
    const extractedSpecialty=rnSpecialty[1].replace(/\s+or\s*$/i,"").trim();
